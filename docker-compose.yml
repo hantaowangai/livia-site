@@ -1,31 +1,42 @@
+# Settings live in .env next to this file (scripts/setup-lighthouse.sh writes it):
+#   DOMAIN=livia.example.com
+#   BIRTHDATE=2024-03-20
+#   LIVIA_PASS=<generated>
+#   LIVIA_DATA=/srv/livia          # or /mnt/storage/livia on a separate cloud disk
 services:
   livia:
     build: .
     restart: unless-stopped
     environment:
-      CHILD_NAME: Livia
-      BIRTHDATE: "2024-01-01"        # change to Livia's real birthday (YYYY-MM-DD)
-      AUTH_USER: family
+      CHILD_NAME: ${CHILD_NAME:-Livia}
+      BIRTHDATE: ${BIRTHDATE:-}
+      AUTH_USER: ${LIVIA_USER:-family}
       AUTH_PASS: ${LIVIA_PASS:?set LIVIA_PASS in .env}
-      MAX_UPLOAD_GB: "20"
+      MAX_UPLOAD_GB: ${MAX_UPLOAD_GB:-20}
       TZ: Europe/Stockholm
     volumes:
-      # Point this at your big disk / block-storage volume. Capacity = whatever it holds.
-      - /mnt/storage/livia:/data
+      # Capacity = whatever this host path holds.
+      - ${LIVIA_DATA:-/srv/livia}:/data
     expose:
       - "8080"
+    mem_limit: 512m
 
   caddy:
     image: caddy:2-alpine
     restart: unless-stopped
+    environment:
+      DOMAIN: ${DOMAIN:?set DOMAIN in .env}
     ports:
       - "80:80"
       - "443:443"
+      - "443:443/udp"
     volumes:
       - ./Caddyfile:/etc/caddy/Caddyfile:ro
       - caddy_data:/data
+      - caddy_config:/config
     depends_on:
       - livia
 
 volumes:
   caddy_data:
+  caddy_config:

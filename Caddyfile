@@ -1,7 +1,7 @@
-# Automatic HTTPS via Let's Encrypt. Replace with your domain.
+# Automatic HTTPS via Let's Encrypt. DOMAIN comes from .env (see docker-compose.yml).
 # Caddy imposes no request-body size limit or upload timeout by default,
 # so multi-GB videos pass through; the app enforces MAX_UPLOAD_GB itself.
-livia.example.com {
+{$DOMAIN} {
 	encode gzip
 	reverse_proxy livia:8080 {
 		flush_interval -1

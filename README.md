@@ -41,14 +41,17 @@ DATA_DIR=./data BIRTHDATE=2024-03-20 AUTH_USER=family AUTH_PASS=change-me go run
 
 ## Deploy (Docker + Caddy, automatic HTTPS)
 
-1. Point a DNS record (e.g. `livia.example.com`) at the server, and put that name in `Caddyfile`.
-2. Mount your large disk and set the host path in `docker-compose.yml` (default `/mnt/storage/livia`).
-3. Run:
+**Step-by-step guide for Tencent Cloud Lighthouse (Hong Kong): [DEPLOY.md](DEPLOY.md).**
+
+On any Ubuntu server, a single command installs Docker, writes `.env`, and starts the app behind Caddy:
 
 ```bash
-echo "LIVIA_PASS=$(openssl rand -base64 18)" > .env
-docker compose up -d --build
+sudo ./scripts/setup-lighthouse.sh --domain livia.example.com --birthdate 2024-03-20
 ```
+
+`docker-compose.yml` reads `DOMAIN`, `BIRTHDATE`, `LIVIA_PASS` and `LIVIA_DATA` (the host path for media) from `.env`.
+
+App environment variables:
 
 | Env | Default | Meaning |
 |---|---|---|
