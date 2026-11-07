@@ -1,0 +1,301 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Family gallery</title>
+<!-- Everything is inline and same-origin: no fonts, CDNs or trackers, so it loads from mainland China. -->
+<style>
+:root{
+  --bg:#faf7f2;--panel:#fff;--ink:#2b2622;--muted:#7a6f66;--line:#ece4da;
+  --accent:#d9774b;--accent-ink:#fff;--chip:#f3ece3;--danger:#b4442f;
+  --shadow:0 1px 2px rgba(60,40,20,.06),0 4px 16px rgba(60,40,20,.06);
+}
+@media (prefers-color-scheme:dark){:root{
+  --bg:#181513;--panel:#221e1b;--ink:#f1e9e1;--muted:#a99d92;--line:#342e29;
+  --accent:#e58b62;--chip:#2c2622;--danger:#e0715c;--shadow:none;
+}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font:15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans CJK SC",sans-serif}
+header{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 92%,transparent);
+  backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.bar{max-width:1200px;margin:0 auto;padding:14px 16px;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+h1{font-size:22px;margin:0;font-weight:700;letter-spacing:-.01em}
+h1 small{display:block;font-size:12px;font-weight:500;color:var(--muted)}
+.grow{flex:1}
+button,select,input{font:inherit;color:inherit}
+.btn{border:1px solid var(--line);background:var(--panel);border-radius:999px;padding:7px 14px;cursor:pointer}
+.btn:hover{border-color:var(--accent)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);font-weight:600}
+.btn.danger{color:var(--danger)}
+.seg{display:inline-flex;background:var(--chip);border-radius:999px;padding:3px}
+.seg button{border:0;background:none;padding:5px 12px;border-radius:999px;cursor:pointer;color:var(--muted)}
+.seg button.on{background:var(--panel);color:var(--ink);box-shadow:var(--shadow)}
+.filters{max-width:1200px;margin:0 auto;padding:0 16px 12px;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.chip{border:0;background:var(--chip);border-radius:999px;padding:4px 12px;cursor:pointer;font-size:13px}
+.chip.on{background:var(--accent);color:var(--accent-ink)}
+.storage{font-size:12px;color:var(--muted);min-width:160px}
+.meter{height:5px;background:var(--chip);border-radius:3px;overflow:hidden;margin-top:3px}
+.meter i{display:block;height:100%;background:var(--accent)}
+main{max-width:1200px;margin:0 auto;padding:8px 16px 64px}
+.group{margin-top:22px}
+.group h2{font-size:16px;margin:0 0 10px;display:flex;gap:8px;align-items:baseline}
+.group h2 span{font-size:12px;color:var(--muted);font-weight:500}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px}
+.tile{position:relative;aspect-ratio:1;border-radius:10px;overflow:hidden;background:var(--chip);cursor:pointer;border:0;padding:0}
+.tile img{width:100%;height:100%;object-fit:cover;display:block}
+.tile .ph{position:absolute;inset:0;display:grid;place-items:center;color:var(--muted);font-size:12px;padding:8px;text-align:center}
+.tile .badge{position:absolute;left:6px;bottom:6px;background:rgba(0,0,0,.55);color:#fff;font-size:11px;padding:2px 7px;border-radius:999px}
+.empty{text-align:center;color:var(--muted);padding:80px 16px}
+/* upload drawer */
+.drawer{max-width:1200px;margin:12px auto 0;padding:0 16px;display:none}
+.drawer.open{display:block}
+.drop{border:2px dashed var(--line);border-radius:14px;padding:22px;background:var(--panel);text-align:center}
+.drop.over{border-color:var(--accent)}
+.drop .row{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:12px}
+.drop input[type=text]{border:1px solid var(--line);border-radius:999px;padding:7px 12px;background:var(--bg);min-width:200px}
+.queue{margin-top:12px;display:grid;gap:6px;text-align:left}
+.q{display:grid;grid-template-columns:1fr auto;gap:2px 10px;font-size:13px}
+.q .n{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.q .s{color:var(--muted)}
+.q .meter{grid-column:1/-1}
+/* lightbox */
+.lb{position:fixed;inset:0;background:rgba(10,8,6,.92);display:none;z-index:20;flex-direction:column}
+.lb.open{display:flex}
+.lb .stage{flex:1;display:grid;place-items:center;min-height:0;padding:8px}
+.lb img,.lb video{max-width:100%;max-height:100%;border-radius:6px}
+.lb .top,.lb .bot{display:flex;gap:8px;align-items:center;padding:10px 16px;color:#eee;flex-wrap:wrap}
+.lb .bot{font-size:13px;color:#bbb}
+.lb .btn{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.15);color:#eee}
+.lb .nav{position:absolute;top:50%;transform:translateY(-50%);font-size:28px;padding:8px 14px}
+.lb .prev{left:8px}.lb .next{right:8px}
+.lb select{background:#2a2622;color:#eee;border:1px solid #444;border-radius:999px;padding:5px 10px}
+.toast{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:8px 16px;border-radius:999px;font-size:13px;display:none;z-index:30}
+@media (max-width:520px){.grid{grid-template-columns:repeat(3,1fr);gap:3px}.tile{border-radius:4px}.storage{display:none}}
+</style>
+</head>
+<body>
+<header>
+  <div class="bar">
+    <h1 id="title">Gallery<small id="subtitle"></small></h1>
+    <div class="grow"></div>
+    <div class="storage" id="storage"></div>
+    <div class="seg" id="kindSeg">
+      <button data-k="" class="on" data-i="all">All</button>
+      <button data-k="photo" data-i="photos">Photos</button>
+      <button data-k="video" data-i="videos">Videos</button>
+    </div>
+    <div class="seg" id="groupSeg">
+      <button data-g="age" class="on" data-i="byAge">By age</button>
+      <button data-g="month" data-i="byMonth">By month</button>
+    </div>
+    <button class="btn" id="lang">中文</button>
+    <button class="btn primary" id="toggleUpload" data-i="upload">Upload</button>
+  </div>
+  <div class="filters" id="cats"></div>
+</header>
+
+<section class="drawer" id="drawer">
+  <div class="drop" id="drop">
+    <div data-i="dropHint">Drop photos and videos here, or choose files</div>
+    <div class="row">
+      <input type="text" id="cat" list="catList" data-ph="categoryPh" placeholder="Category (e.g. Birthday, Summer house)">
+      <datalist id="catList"></datalist>
+      <label class="btn primary"><span data-i="choose">Choose files</span>
+        <input type="file" id="files" accept="image/*,video/*" multiple hidden></label>
+    </div>
+    <div class="queue" id="queue"></div>
+  </div>
+</section>
+
+<main id="main"></main>
+
+<div class="lb" id="lb">
+  <div class="top">
+    <strong id="lbTitle"></strong><div class="grow"></div>
+    <select id="lbCat"></select>
+    <a class="btn" id="lbDl" data-i="download">Download</a>
+    <button class="btn danger" id="lbDel" data-i="delete">Delete</button>
+    <button class="btn" id="lbClose">✕</button>
+  </div>
+  <div class="stage" id="lbStage"></div>
+  <button class="btn nav prev" id="lbPrev">‹</button>
+  <button class="btn nav next" id="lbNext">›</button>
+  <div class="bot" id="lbMeta"></div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+const T = {
+  en:{all:"All",photos:"Photos",videos:"Videos",byAge:"By age",byMonth:"By month",upload:"Upload",
+      dropHint:"Drop photos and videos here, or choose files",choose:"Choose files",categoryPh:"Category (e.g. Birthday, Summer house)",
+      download:"Download",delete:"Delete",allCats:"All categories",empty:"Nothing here yet — upload the first memory.",
+      items:n=>`${n} item${n===1?"":"s"}`,free:(f,t)=>`${f} free of ${t}`,dup:"Already in the library",
+      done:"Done",failed:"Failed",queued:"Waiting",confirmDel:"Delete this file permanently?",
+      noPreview:"No preview in this browser — tap Download",video:"Video",
+      before:"Before birth",newborn:"Newborn",age:m=>m<12?`${m} month${m===1?"":"s"}`:(m%12?`${Math.floor(m/12)}y ${m%12}m`:`${m/12} year${m/12===1?"":"s"}`),
+      bornOn:d=>`Born ${d}`,unknownAge:"Unknown date",taken:"Taken",from:{exif:"from photo data",file:"from file date",upload:"upload time"}},
+  zh:{all:"全部",photos:"照片",videos:"视频",byAge:"按年龄",byMonth:"按月份",upload:"上传",
+      dropHint:"把照片和视频拖到这里，或选择文件",choose:"选择文件",categoryPh:"分类（例如：生日、度假）",
+      download:"下载",delete:"删除",allCats:"全部分类",empty:"还没有内容——上传第一张照片吧。",
+      items:n=>`${n} 个`,free:(f,t)=>`剩余 ${f} / 共 ${t}`,dup:"已存在",
+      done:"完成",failed:"失败",queued:"等待中",confirmDel:"确定永久删除这个文件吗？",
+      noPreview:"此浏览器无法预览——请点击下载",video:"视频",
+      before:"出生前",newborn:"新生儿",age:m=>m<12?`${m}个月`:(m%12?`${Math.floor(m/12)}岁${m%12}个月`:`${m/12}岁`),
+      bornOn:d=>`生于 ${d}`,unknownAge:"日期未知",taken:"拍摄于",from:{exif:"照片信息",file:"文件日期",upload:"上传时间"}}
+};
+let lang = (navigator.language||"").toLowerCase().startsWith("zh") ? "zh" : "en";
+try{ lang = localStorage.getItem("lang") || lang; }catch(e){}
+const t = k => T[lang][k];
+const $ = s => document.querySelector(s);
+const state = {items:[], stats:null, kind:"", cat:"", group:"age", view:[], idx:-1};
+
+function fmtBytes(b){ if(!b) return "0 B"; const u=["B","KB","MB","GB","TB"]; let i=Math.floor(Math.log(b)/Math.log(1024)); return (b/1024**i).toFixed(i>2?1:0)+" "+u[i]; }
+function ageText(m){ if(m===-9999) return t("unknownAge"); if(m<0) return t("before"); if(m===0) return t("newborn"); return t("age")(m); }
+function toast(msg){ const el=$("#toast"); el.textContent=msg; el.style.display="block"; clearTimeout(toast.h); toast.h=setTimeout(()=>el.style.display="none",2500); }
+
+function applyLang(){
+  document.documentElement.lang = lang==="zh" ? "zh-CN" : "en";
+  document.querySelectorAll("[data-i]").forEach(el=>el.textContent=t(el.dataset.i));
+  document.querySelectorAll("[data-ph]").forEach(el=>el.placeholder=t(el.dataset.ph));
+  $("#lang").textContent = lang==="zh" ? "English" : "中文";
+  render();
+}
+
+async function api(path, opts){ const r = await fetch(path, opts); if(!r.ok && r.status!==204){ let m=r.statusText; try{m=(await r.json()).error}catch(e){} throw new Error(m);} return r.status===204?null:r.json(); }
+
+async function load(){
+  const [items, stats] = await Promise.all([api("/api/items"), api("/api/stats")]);
+  state.items = items; state.stats = stats;
+  render();
+}
+
+function render(){
+  const s = state.stats; if(!s) return;
+  document.title = s.childName;
+  $("#title").firstChild.textContent = s.childName;
+  $("#subtitle").textContent = (s.birthdate ? t("bornOn")(s.birthdate)+" · " : "") + t("items")(state.items.length);
+  if(!s.birthdate && state.group==="age") state.group="month";
+  $("#groupSeg").style.display = s.birthdate ? "" : "none";
+  if(s.diskTotal){ const used=s.diskTotal-s.diskFree;
+    $("#storage").innerHTML = `${t("free")(fmtBytes(s.diskFree),fmtBytes(s.diskTotal))}<div class="meter"><i style="width:${(used/s.diskTotal*100).toFixed(1)}%"></i></div>`; }
+  // category chips
+  const cats = Object.keys(s.categories).sort();
+  $("#cats").innerHTML = cats.length>1 ? [`<button class="chip ${state.cat===""?"on":""}" data-c="">${t("allCats")}</button>`,
+    ...cats.map(c=>`<button class="chip ${state.cat===c?"on":""}" data-c="${esc(c)}">${esc(c)} · ${s.categories[c]}</button>`)].join("") : "";
+  $("#catList").innerHTML = cats.map(c=>`<option value="${esc(c)}">`).join("");
+  document.querySelectorAll("#kindSeg button").forEach(b=>b.classList.toggle("on", b.dataset.k===state.kind));
+  document.querySelectorAll("#groupSeg button").forEach(b=>b.classList.toggle("on", b.dataset.g===state.group));
+
+  const view = state.items.filter(i=>(!state.kind||i.kind===state.kind)&&(!state.cat||i.category===state.cat));
+  state.view = view;
+  if(!view.length){ $("#main").innerHTML = `<div class="empty">${t("empty")}</div>`; return; }
+  const groups = new Map();
+  view.forEach((it,i)=>{
+    const key = state.group==="age" ? (it.ageMonths<0 ? -1 : it.ageMonths) : it.month;
+    if(!groups.has(key)) groups.set(key, []);
+    groups.get(key).push([it,i]);
+  });
+  let html = "";
+  for(const [key, list] of groups){
+    const label = state.group==="age" ? ageText(key) : new Date(key+"-01T00:00").toLocaleDateString(lang==="zh"?"zh-CN":"en-GB",{year:"numeric",month:"long"});
+    html += `<section class="group"><h2>${esc(label)} <span>${t("items")(list.length)}</span></h2><div class="grid">`;
+    for(const [it,i] of list){
+      const inner = it.thumbUrl ? `<img loading="lazy" decoding="async" src="${it.thumbUrl}" alt="">`
+        : `<div class="ph">${it.kind==="video" ? "▶ "+t("video") : esc(it.name)}</div>`;
+      html += `<button class="tile" data-idx="${i}">${inner}${it.kind==="video"?`<span class="badge">▶ ${fmtBytes(it.size)}</span>`:""}</button>`;
+    }
+    html += `</div></section>`;
+  }
+  $("#main").innerHTML = html;
+}
+function esc(s){ return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
+
+// ---- lightbox ----
+function openLb(i){
+  state.idx = i; const it = state.view[i]; if(!it) return;
+  const stage = $("#lbStage");
+  // Videos are only fetched when opened, and stream via HTTP range requests.
+  stage.innerHTML = it.kind==="video"
+    ? `<video controls playsinline preload="metadata" src="${it.url}"></video>`
+    : `<img src="${it.url}" alt="">`;
+  const img = stage.querySelector("img");
+  if(img) img.onerror = ()=>{ stage.innerHTML = `<div style="color:#bbb">${t("noPreview")}</div>`; };
+  $("#lbTitle").textContent = it.name;
+  $("#lbDl").href = it.url+"?download=1";
+  const cats = Object.keys(state.stats.categories);
+  $("#lbCat").innerHTML = cats.map(c=>`<option ${c===it.category?"selected":""}>${esc(c)}</option>`).join("");
+  const when = new Date(it.takenAt).toLocaleString(lang==="zh"?"zh-CN":"en-GB",{dateStyle:"medium",timeStyle:"short"});
+  $("#lbMeta").textContent = `${t("taken")} ${when} (${t("from")[it.takenFrom]||""}) · ${ageText(it.ageMonths)} · ${fmtBytes(it.size)}`;
+  $("#lb").classList.add("open");
+}
+function closeLb(){ $("#lb").classList.remove("open"); $("#lbStage").innerHTML=""; }
+$("#main").addEventListener("click", e=>{ const b=e.target.closest(".tile"); if(b) openLb(+b.dataset.idx); });
+$("#lbClose").onclick = closeLb;
+$("#lbPrev").onclick = ()=>openLb(Math.max(0,state.idx-1));
+$("#lbNext").onclick = ()=>openLb(Math.min(state.view.length-1,state.idx+1));
+document.addEventListener("keydown", e=>{ if(!$("#lb").classList.contains("open")) return;
+  if(e.key==="Escape") closeLb(); if(e.key==="ArrowLeft") $("#lbPrev").click(); if(e.key==="ArrowRight") $("#lbNext").click(); });
+$("#lbDel").onclick = async ()=>{ const it=state.view[state.idx]; if(!confirm(t("confirmDel"))) return;
+  try{ await api("/api/items/"+it.id,{method:"DELETE"}); closeLb(); await load(); }catch(e){ toast(e.message); } };
+$("#lbCat").onchange = async e=>{ const it=state.view[state.idx];
+  try{ await api("/api/items/"+it.id,{method:"PATCH",headers:{"Content-Type":"application/json"},body:JSON.stringify({category:e.target.value})}); await load(); }catch(err){ toast(err.message); } };
+
+// ---- filters ----
+$("#kindSeg").onclick = e=>{ const b=e.target.closest("button"); if(b){ state.kind=b.dataset.k; render(); } };
+$("#groupSeg").onclick = e=>{ const b=e.target.closest("button"); if(b){ state.group=b.dataset.g; render(); } };
+$("#cats").onclick = e=>{ const b=e.target.closest(".chip"); if(b){ state.cat=b.dataset.c; render(); } };
+$("#lang").onclick = ()=>{ lang = lang==="zh"?"en":"zh"; try{localStorage.setItem("lang",lang)}catch(e){} applyLang(); };
+$("#toggleUpload").onclick = ()=>$("#drawer").classList.toggle("open");
+
+// ---- uploads: one file per request, sequential, with progress ----
+const drop = $("#drop");
+["dragenter","dragover"].forEach(ev=>drop.addEventListener(ev,e=>{e.preventDefault();drop.classList.add("over")}));
+["dragleave","drop"].forEach(ev=>drop.addEventListener(ev,e=>{e.preventDefault();drop.classList.remove("over")}));
+drop.addEventListener("drop", e=>enqueue([...e.dataTransfer.files]));
+$("#files").onchange = e=>{ enqueue([...e.target.files]); e.target.value=""; };
+
+const queue = []; let busy = false;
+function enqueue(files){
+  const cat = $("#cat").value.trim();
+  for(const f of files){
+    const row = document.createElement("div"); row.className="q";
+    row.innerHTML = `<span class="n">${esc(f.name)}</span><span class="s">${t("queued")}</span><div class="meter"><i style="width:0"></i></div>`;
+    $("#queue").prepend(row);
+    queue.push({f, cat, row});
+  }
+  pump();
+}
+async function pump(){
+  if(busy) return; busy = true;
+  while(queue.length){
+    const job = queue.shift();
+    await uploadOne(job).catch(()=>{});
+  }
+  busy = false; load();
+}
+function uploadOne({f, cat, row}){
+  return new Promise((resolve, reject)=>{
+    const fd = new FormData();
+    fd.append("category", cat);
+    fd.append("takenAt", String(f.lastModified||0));
+    fd.append("file", f, f.name); // file last: server reads fields first, then streams the file
+    const xhr = new XMLHttpRequest();
+    const bar = row.querySelector("i"), st = row.querySelector(".s");
+    xhr.upload.onprogress = e=>{ if(e.lengthComputable){ bar.style.width=(e.loaded/e.total*100)+"%"; st.textContent=`${fmtBytes(e.loaded)} / ${fmtBytes(e.total)}`; } };
+    xhr.onload = ()=>{
+      let body={}; try{ body=JSON.parse(xhr.responseText) }catch(e){}
+      if(xhr.status<300){ bar.style.width="100%"; st.textContent = body.duplicate ? t("dup") : t("done"); resolve(); }
+      else { st.textContent = t("failed")+": "+(body.error||xhr.status); st.style.color="var(--danger)"; reject(); }
+    };
+    xhr.onerror = ()=>{ st.textContent=t("failed"); st.style.color="var(--danger)"; reject(); };
+    xhr.open("POST","/api/upload"); xhr.send(fd);
+  });
+}
+
+applyLang(); load().catch(e=>toast(e.message));
+</script>
+</body>
+</html>

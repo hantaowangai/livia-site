@@ -1,0 +1,31 @@
+services:
+  livia:
+    build: .
+    restart: unless-stopped
+    environment:
+      CHILD_NAME: Livia
+      BIRTHDATE: "2024-01-01"        # change to Livia's real birthday (YYYY-MM-DD)
+      AUTH_USER: family
+      AUTH_PASS: ${LIVIA_PASS:?set LIVIA_PASS in .env}
+      MAX_UPLOAD_GB: "20"
+      TZ: Europe/Stockholm
+    volumes:
+      # Point this at your big disk / block-storage volume. Capacity = whatever it holds.
+      - /mnt/storage/livia:/data
+    expose:
+      - "8080"
+
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+    depends_on:
+      - livia
+
+volumes:
+  caddy_data:
