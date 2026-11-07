@@ -1,5 +1,5 @@
 # Settings live in .env next to this file (scripts/setup-lighthouse.sh writes it):
-#   DOMAIN=livia.example.com
+#   DOMAIN=livia.example.com      # or a bare public IP, e.g. 124.156.152.186
 #   BIRTHDATE=2024-03-20
 #   LIVIA_PASS=<generated>
 #   LIVIA_DATA=/srv/livia          # or /mnt/storage/livia on a separate cloud disk
@@ -26,6 +26,7 @@ services:
     restart: unless-stopped
     environment:
       DOMAIN: ${DOMAIN:?set DOMAIN in .env}
+      ACME_PROFILE: ${ACME_PROFILE:-classic}   # "shortlived" when DOMAIN is a bare IP
     ports:
       - "80:80"
       - "443:443"

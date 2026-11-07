@@ -4,6 +4,8 @@
 #
 # First install (system disk only — fine to start with):
 #   sudo ./scripts/setup-lighthouse.sh --domain livia.example.com --birthdate 2024-03-20
+# No domain yet? Use the public IP (gets a short-lived Let's Encrypt IP certificate):
+#   sudo ./scripts/setup-lighthouse.sh --domain 124.156.152.186 --birthdate 2024-03-20
 #
 # Later, after attaching a cloud disk in the Lighthouse console (moves existing media onto it):
 #   sudo ./scripts/setup-lighthouse.sh --data-disk /dev/vdb
@@ -15,7 +17,7 @@ while [[ $# -gt 0 ]]; do
     --domain)    DOMAIN="$2"; shift 2 ;;
     --birthdate) BIRTHDATE="$2"; shift 2 ;;
     --data-disk) DATA_DISK="$2"; shift 2 ;;
-    -h|--help)   sed -n '2,10p' "$0"; exit 0 ;;
+    -h|--help)   sed -n '2,12p' "$0"; exit 0 ;;
     *) echo "unknown option: $1" >&2; exit 1 ;;
   esac
 done
@@ -39,6 +41,9 @@ BIRTHDATE="${BIRTHDATE:-$(getenv BIRTHDATE)}"
 if [[ -n "$BIRTHDATE" && ! "$BIRTHDATE" =~ ^[0-9]{4}-[0-9]{2}-[0-9]{2}$ ]]; then
   echo "--birthdate must be YYYY-MM-DD" >&2; exit 1
 fi
+# Let's Encrypt issues bare-IP certificates only under the short-lived (~6 day) profile.
+if [[ "$DOMAIN" =~ ^[0-9]{1,3}(\.[0-9]{1,3}){3}$ ]]; then ACME_PROFILE=shortlived; IS_IP=1
+else ACME_PROFILE=classic; IS_IP=0; fi
 
 # ---------- Docker ----------
 if ! command -v docker >/dev/null; then
@@ -93,6 +98,7 @@ chown -R 10001:10001 "$NEW_DATA"   # the container runs as uid 10001
 
 # ---------- config ----------
 setenv DOMAIN "$DOMAIN"
+setenv ACME_PROFILE "$ACME_PROFILE"
 setenv LIVIA_DATA "$NEW_DATA"
 [[ -n "$BIRTHDATE" ]] && setenv BIRTHDATE "$BIRTHDATE"
 if [[ -z "$(getenv LIVIA_PASS)" ]]; then
@@ -111,8 +117,15 @@ echo "  Site:      https://$DOMAIN"
 LOGIN_USER="$(getenv LIVIA_USER)"
 echo "  Login:     ${LOGIN_USER:-family} / $(getenv LIVIA_PASS)"
 echo "  Media in:  $NEW_DATA  ($(df -h --output=avail "$NEW_DATA" | tail -1 | tr -d ' ') free)"
-if [[ "$DNS_IP" != "$PUBLIC_IP" ]]; then
+if [[ $IS_IP -eq 1 ]]; then
+  [[ "$DOMAIN" == "$PUBLIC_IP" ]] || echo "  ⚠ --domain $DOMAIN is not this server's public IP ($PUBLIC_IP) — the certificate will fail."
+  echo
+  echo "  Using a short-lived IP certificate (renewed automatically every few days)."
+  echo "  When you have a domain: point its A record here, then re-run with --domain <your.domain>."
+elif [[ "$DNS_IP" != "$PUBLIC_IP" ]]; then
   echo
   echo "  ⚠ $DOMAIN resolves to '${DNS_IP:-nothing}', but this server is $PUBLIC_IP."
   echo "    Point an A record at $PUBLIC_IP; Caddy will get the HTTPS certificate automatically once it does."
 fi
+echo
+echo "  The first certificate takes ~30 s. If the site doesn't load: sudo docker compose logs caddy"

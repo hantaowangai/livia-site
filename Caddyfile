@@ -1,7 +1,22 @@
-# Automatic HTTPS via Let's Encrypt. DOMAIN comes from .env (see docker-compose.yml).
+# Automatic HTTPS via Let's Encrypt. DOMAIN and ACME_PROFILE come from .env (see docker-compose.yml).
+#
+# DOMAIN can be a hostname (livia.example.com) or a bare public IP (124.156.152.186).
+# For a bare IP, Let's Encrypt only issues short-lived (~6 day) certificates, so
+# setup-lighthouse.sh sets ACME_PROFILE=shortlived; Caddy renews them automatically.
+#
 # Caddy imposes no request-body size limit or upload timeout by default,
 # so multi-GB videos pass through; the app enforces MAX_UPLOAD_GB itself.
+{
+	# Browsers send no SNI when connecting to an IP address; tell Caddy which cert to use.
+	default_sni {$DOMAIN}
+}
+
 {$DOMAIN} {
+	tls {
+		issuer acme {
+			profile {$ACME_PROFILE:classic}
+		}
+	}
 	encode gzip
 	reverse_proxy livia:8080 {
 		flush_interval -1

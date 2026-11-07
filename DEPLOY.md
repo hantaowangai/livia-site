@@ -38,7 +38,13 @@ Then open the instance → **Firewall** tab and make sure these rules exist:
 - **TCP 443** (HTTPS)
 - **UDP 443** (optional, for HTTP/3)
 
-## 3. Point your domain at it
+## 3. Point your domain at it (optional at first)
+
+**No domain yet?** Skip this step and pass the server's public IP as `--domain`, e.g. `--domain 124.156.152.186`. Let's Encrypt issues free certificates for bare IPs. They're short-lived (about 6 days), and Caddy renews them automatically. You get a real padlock on `https://<IP>` with no browser warning.
+
+When you get a domain later, point its A record at the IP and re-run the script with `--domain livia.yourdomain.com`.
+
+**With a domain:**
 
 At your DNS provider, create an **A record** (e.g. `livia.yourdomain.com`) pointing to the instance's **public IP**.
 
